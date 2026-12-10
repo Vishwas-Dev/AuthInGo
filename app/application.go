@@ -15,6 +15,20 @@ type Application struct {
 	Config Config
 }
 
+// constructor for Config
+func NewConfig(addr string) Config {
+	return Config{
+		Addr: addr,
+	}
+}
+
+// constructor for Application
+func NewApplication(cfg Config) *Application {
+	return &Application{
+		Config: cfg,
+	}
+}
+
 func (app *Application) Run() error {
 
 	server := &http.Server{
