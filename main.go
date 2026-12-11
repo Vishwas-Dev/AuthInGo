@@ -2,11 +2,18 @@ package main
 
 import (
 	"AuthInGo/app"
+	"AuthInGo/config"
 )
 
 func main() {
-	cfg := app.NewConfig(":8080") // set the server to listen
-	app := app.NewApplication(cfg)
+	// Load environment variables
+	cfg := config.LoadConfig()
 
-	app.Run()
+	// Create server configuration
+	appConfig := app.NewConfig(":" + cfg.Port)
+
+	// Create application
+	application := app.NewApplication(appConfig)
+
+	application.Run()
 }
