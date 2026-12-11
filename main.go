@@ -3,11 +3,16 @@ package main
 import (
 	"AuthInGo/app"
 	"AuthInGo/config"
+	"log"
 )
 
 func main() {
 	// Load environment variables
-	cfg := config.LoadConfig()
+	cfg, err := config.LoadConfig()
+
+	if err != nil {
+		log.Fatal(err)
+	}
 
 	// Create server configuration
 	appConfig := app.NewConfig(":" + cfg.Port)
