@@ -23,7 +23,7 @@ func LoadConfig() *Config {
 	}
 }
 
-func getEnv(key, fallback string) string {
+func getEnv(key string, fallback string) string {
 
 	value := os.Getenv(key)
 
