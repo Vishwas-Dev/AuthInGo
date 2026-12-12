@@ -1,6 +1,7 @@
 package app
 
 import (
+	"AuthInGo/router"
 	"fmt"
 	"net/http"
 	"time"
@@ -33,7 +34,7 @@ func (app *Application) Run() error {
 
 	server := &http.Server{
 		Addr:         app.Config.Addr,
-		Handler:      nil,              // TODO: setup a chi router and put it here
+		Handler:      router.SetupRouter(),
 		ReadTimeout:  10 * time.Second, // set read timeout to 10sec
 		WriteTimeout: 10 * time.Second, // set write timeout to 10sec
 	}
