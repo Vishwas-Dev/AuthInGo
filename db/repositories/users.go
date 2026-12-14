@@ -1,0 +1,12 @@
+package db
+
+type UserRepository interface {
+	Create() error
+}
+
+type UserRepositoryImpl struct {
+}
+
+func (u *UserRepositoryImpl) Create() error {
+	return nil
+}

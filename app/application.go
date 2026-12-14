@@ -1,6 +1,7 @@
 package app
 
 import (
+	db "AuthInGo/db/repositories"
 	"AuthInGo/router"
 	"fmt"
 	"net/http"
@@ -14,6 +15,7 @@ type Config struct {
 
 type Application struct {
 	Config Config
+	Store  db.Storage
 }
 
 // constructor for Config
