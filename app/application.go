@@ -1,8 +1,10 @@
 package app
 
 import (
+	"AuthInGo/controllers"
 	db "AuthInGo/db/repositories"
 	"AuthInGo/router"
+	"AuthInGo/services"
 	"fmt"
 	"net/http"
 	"time"
@@ -35,9 +37,14 @@ func NewApplication(cfg Config) *Application {
 
 func (app *Application) Run() error {
 
+	ur := db.NewUSerRepository()
+	us := services.NewUserService(ur)
+	uc := controllers.NewUserController(us)
+	uRouter := router.NewUserController(uc)
+
 	server := &http.Server{
 		Addr:         app.Config.Addr,
-		Handler:      router.SetupRouter(),
+		Handler:      router.SetupRouter(uRouter),
 		ReadTimeout:  10 * time.Second, // set read timeout to 10sec
 		WriteTimeout: 10 * time.Second, // set write timeout to 10sec
 	}
