@@ -20,5 +20,4 @@ func (uc *UserController) RegisterUser(w http.ResponseWriter, r *http.Request) {
 	fmt.Println("registerUser called in UserController")
 	uc.UserService.CreateUser()
 	w.Write([]byte("user registration endpoint"))
-
 }
