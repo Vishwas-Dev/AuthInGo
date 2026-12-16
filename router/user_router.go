@@ -10,9 +10,9 @@ type UserController struct {
 	userController *controllers.UserController
 }
 
-func NewUserController(_userController *controllers.UserController) Router {
+func NewUserController(uc *controllers.UserController) Router {
 	return &UserController{
-		userController: _userController,
+		userController: uc,
 	}
 }
 

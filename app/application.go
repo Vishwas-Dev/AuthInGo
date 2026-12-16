@@ -17,7 +17,7 @@ type Config struct {
 
 type Application struct {
 	Config Config
-	Store  db.Storage
+	// Store  db.Storage
 }
 
 // constructor for Config
@@ -31,13 +31,13 @@ func NewConfig(addr string) Config {
 func NewApplication(cfg Config) *Application {
 	return &Application{
 		Config: cfg,
-		Store:  *db.NewStorage(),
+		// Store:  *db.NewStorage(),
 	}
 }
 
 func (app *Application) Run() error {
 
-	ur := db.NewUSerRepository()
+	ur := db.NewUserRepository()
 	us := services.NewUserService(ur)
 	uc := controllers.NewUserController(us)
 	uRouter := router.NewUserController(uc)

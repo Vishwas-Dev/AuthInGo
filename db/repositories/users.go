@@ -12,7 +12,7 @@ type UserRepositoryImpl struct {
 	// db *sql.DB
 }
 
-func NewUSerRepository() UserRepository {
+func NewUserRepository() UserRepository {
 	return &UserRepositoryImpl{
 		// db: db,
 	}
