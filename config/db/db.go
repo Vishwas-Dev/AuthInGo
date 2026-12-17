@@ -3,32 +3,60 @@ package db
 import (
 	"AuthInGo/config/helper"
 	"database/sql"
+	"fmt"
 	"log"
 
 	"github.com/go-sql-driver/mysql"
 )
 
-// ConnectDB initializes the MySQL connection
+// SetupDB initializes the MySQL connection.
 func SetupDB() (*sql.DB, error) {
 	cfg := mysql.NewConfig()
 
-	cfg.User, err = helper.MustGetEnv("db_username") // Fails if missing OR empty ("")
-
-	cfg.Passwd, err = helper.MustGetEnv("db_password") // Fails if missing or empty
-	cfg.Net, err = helper.MustGetEnv("DB_net")
-	cfg.Addr, err = helper.MustGetEnv("DB_Addr")
-	cfg.DBName, err = helper.MustGetEnv("db_name")
-
-	db, err := sql.Open("mysql", cfg.FormatDSN())
+	// Read MySQL credentials and configuration.
+	username, err := helper.MustGetEnv("db_username")
 	if err != nil {
-		log.Fatal(err)
+		return nil, err
+	}
+	cfg.User = username
+
+	password, err := helper.MustGetEnv("db_password")
+	if err != nil {
+		return nil, err
+	}
+	cfg.Passwd = password
+
+	net, err := helper.MustGetEnv("DB_net")
+	if err != nil {
+		return nil, err
+	}
+	cfg.Net = net
+
+	addr, err := helper.MustGetEnv("DB_Addr")
+	if err != nil {
+		return nil, err
+	}
+	cfg.Addr = addr
+
+	dbName, err := helper.MustGetEnv("db_name")
+	if err != nil {
+		return nil, err
+	}
+	cfg.DBName = dbName
+
+	// Open database connection pool.
+	database, err := sql.Open("mysql", cfg.FormatDSN())
+	if err != nil {
+		return nil, fmt.Errorf("opening MySQL connection: %w", err)
 	}
 
-	if err := db.Ping(); err != nil {
-		log.Fatal("Failed to connect to MySQL:", err)
+	// Verify database connectivity.
+	if err := database.Ping(); err != nil {
+		database.Close()
+		return nil, fmt.Errorf("connecting to MySQL: %w", err)
 	}
 
 	log.Println("✅ Successfully connected to MySQL!")
 
-	return db
+	return database, nil
 }
