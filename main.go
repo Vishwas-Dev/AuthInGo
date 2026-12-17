@@ -20,7 +20,10 @@ func main() {
 	application := app.NewApplication(appConfig)
 
 	// 2. Connect to MySQL
-	database := db.SetupDB()
+	database, err := db.SetupDB()
+	if err != nil {
+		log.Fatal(err)
+	}
 	defer database.Close()
 
 	application.Run()
