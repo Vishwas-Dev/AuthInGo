@@ -6,7 +6,6 @@ import (
 	"log"
 
 	"github.com/go-sql-driver/mysql"
-	_ "github.com/go-sql-driver/mysql"
 )
 
 // ConnectDB initializes the MySQL connection
