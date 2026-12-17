@@ -1,14 +1,16 @@
 package helper
 
 import (
-	"log"
+	"fmt"
 	"os"
 )
 
-func MustGetEnv(key string) string {
+func MustGetEnv(key string) (string, error) {
 	val, exists := os.LookupEnv(key)
+
 	if !exists || val == "" {
-		log.Fatalf("Missing required environment variable: %s", key)
+		return "", fmt.Errorf("missing required environment variable: %s", key)
 	}
-	return val
+
+	return val, nil
 }
