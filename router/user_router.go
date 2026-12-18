@@ -17,5 +17,5 @@ func NewUserController(uc *controllers.UserController) Router {
 }
 
 func (ur *UserController) Register(r chi.Router) {
-	r.Post("/singup", ur.userController.RegisterUser)
+	r.Get("/profile", ur.userController.GetUserById)
 }

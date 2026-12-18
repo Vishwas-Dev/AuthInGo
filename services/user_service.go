@@ -20,7 +20,7 @@ func NewUserService(_userRepository db.UserRepository) UserService {
 }
 
 func (u *UserServiceImpl) GetUserById() error {
-	fmt.Println("Creating user in UserService")
+	fmt.Println("Fetching user in UserService")
 	u.userRepository.GetByID()
 	return nil
 }

@@ -16,9 +16,8 @@ func NewUserController(_userService services.UserService) *UserController {
 	}
 }
 
-func (uc *UserController) RegisterUser(w http.ResponseWriter, r *http.Request) {
-	fmt.Println("registerUser called in UserController")
+func (uc *UserController) GetUserById(w http.ResponseWriter, r *http.Request) {
+	fmt.Println("Fetching user in UserController")
 	uc.UserService.GetUserById()
-	w.Write([]byte("user registration endpoint"))
-
+	w.Write([]byte("user details endpoint"))
 }
