@@ -1,11 +1,14 @@
 package app
 
 import (
+	"AuthInGo/config/db"
 	"AuthInGo/controllers"
-	db "AuthInGo/db/repositories"
+	storage "AuthInGo/db/repositories"
 	"AuthInGo/router"
 	"AuthInGo/services"
+	"database/sql"
 	"fmt"
+	"log"
 	"net/http"
 	"time"
 )
@@ -17,7 +20,7 @@ type Config struct {
 
 type Application struct {
 	Config Config
-	// Store  db.Storage
+	Store  storage.Storage
 }
 
 // constructor for Config
@@ -28,16 +31,22 @@ func NewConfig(addr string) Config {
 }
 
 // constructor for Application
-func NewApplication(cfg Config) *Application {
+func NewApplication(cfg Config, database *sql.DB) *Application {
 	return &Application{
 		Config: cfg,
-		// Store:  *db.NewStorage(),
+		Store:  *storage.NewStorage(database),
 	}
 }
 
 func (app *Application) Run() error {
 
-	ur := db.NewUserRepository()
+	database, err := db.SetupDB()
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer database.Close()
+
+	ur := storage.NewUserRepository(database)
 	us := services.NewUserService(ur)
 	uc := controllers.NewUserController(us)
 	uRouter := router.NewUserController(uc)
