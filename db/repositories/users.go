@@ -6,7 +6,7 @@ import (
 )
 
 type UserRepository interface {
-	Create() error
+	GetByID() error
 }
 
 type UserRepositoryImpl struct {
@@ -19,7 +19,7 @@ func NewUserRepository(db *sql.DB) UserRepository {
 	}
 }
 
-func (u *UserRepositoryImpl) Create() error {
-	fmt.Println("User is being Created...")
+func (u *UserRepositoryImpl) GetByID() error {
+	fmt.Println("User is being retrieved...")
 	return nil
 }
