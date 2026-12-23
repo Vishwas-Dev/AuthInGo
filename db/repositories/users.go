@@ -3,6 +3,7 @@ package db
 import (
 	"AuthInGo/models"
 	"database/sql"
+	"errors"
 	"fmt"
 )
 
@@ -11,6 +12,7 @@ type UserRepository interface {
 	Create(username string, email string, hashedPassword string) error
 	GetAll() ([]*models.User, error)
 	DeleteByID(id int64) error
+	GetByEmail(email string) (*models.User, error)
 }
 
 type UserRepositoryImpl struct {
@@ -28,6 +30,26 @@ func (u *UserRepositoryImpl) GetAll() ([]*models.User, error) {
 }
 func (u *UserRepositoryImpl) DeleteByID(id int64) error {
 	return nil
+}
+
+func (u *UserRepositoryImpl) GetByEmail(email string) (*models.User, error) {
+	// step: 1: Prepare the SQL statement
+	query := "SELECT id,  email, password FROM users WHERE email =?"
+
+	// Step: 2: Execute the query
+	row := u.db.QueryRow(query, email)
+
+	// step: 3 Process the result
+	user := &models.User{}
+
+	err := row.Scan(&user.ID, &user.Email, &user.Password)
+
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, err
+	}
+	// Step 4: Print the user details
+	fmt.Println("User fetched successfully:")
+	return user, nil
 }
 
 func (u *UserRepositoryImpl) Create(username string, email string, hashedPassword string) error {

@@ -20,7 +20,7 @@ func LoadConfig() (*Config, error) {
 		log.Println("No .env file found")
 	}
 
-	port := getEnv("PORT", "8080")
+	port := GetEnv("PORT", "8080")
 
 	// Validate port
 	portNumber, err := strconv.Atoi(port)
@@ -38,7 +38,7 @@ func LoadConfig() (*Config, error) {
 	}, nil
 }
 
-func getEnv(key string, fallback string) string {
+func GetEnv(key string, fallback string) string {
 	value := os.Getenv(key)
 
 	if value == "" {

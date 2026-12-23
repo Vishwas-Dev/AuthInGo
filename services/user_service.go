@@ -1,15 +1,18 @@
 package services
 
 import (
+	env "AuthInGo/config"
 	db "AuthInGo/db/repositories"
 	"AuthInGo/utils"
 	"fmt"
+
+	"github.com/golang-jwt/jwt/v5"
 )
 
 type UserService interface {
 	GetUserById() error
 	CreateUser() error
-	LoginUser() error
+	LoginUser() (string, error)
 }
 
 type UserServiceImpl struct {
@@ -35,16 +38,55 @@ func (u *UserServiceImpl) CreateUser() error {
 	if err != nil {
 		return nil
 	}
-	u.userRepository.Create("username1.example", "user1@example.com", hashedPassword)
+	u.userRepository.Create("username14.example", "user14@example.com", hashedPassword)
 	return nil
 }
 
-func (u *UserServiceImpl) LoginUser() error {
-	// response := utils.CheckPasswordHash("password_example", "$2a$10$jQmUaSExSz.up3yj7MQ.AeGJtjOKJCTG2C31AunfHKd1OCRYeizrG")
-	// fmt.Println("Loging response", response)
-	// userEmail := "user1@example.com"
-	// userPassword := "password_example"
+func (u *UserServiceImpl) LoginUser() (string, error) {
+	// pre
+	userEmail := "user14@example.com"
+	userPassword := "password_example"
 
-	return nil
+	// step 1
+	user, err := u.userRepository.GetByEmail(userEmail)
+	if err != nil {
+		fmt.Println("User not found", err)
+		return "", err // 1. Stop execution here so `result.Email` doesn't crash
+	}
+
+	// step 2
+	if user == nil {
+		fmt.Println("No user found with this given email", userEmail)
+		return "", fmt.Errorf("No user found with email: %s", userEmail)
+	}
+
+	// step 3
+	isPasswordValid := utils.CheckPasswordHash(userPassword, user.Password)
+
+	if !isPasswordValid {
+		fmt.Println("Password does not match")
+		return "", nil
+	}
+
+	// step 4
+	payload := jwt.MapClaims{
+		"email": user.Email,
+		"id":    user.ID,
+	}
+
+	jwtSecret := env.GetEnv("JWT_SECRET", "TOKEN")
+
+	token := jwt.NewWithClaims(jwt.SigningMethodHS256, payload)
+
+	tokenString, err := token.SignedString([]byte(jwtSecret))
+
+	if err != nil {
+		fmt.Println("Error signing token", err)
+		return "", err
+	}
+
+	fmt.Println("JWT Token:", tokenString)
+
+	return tokenString, nil
 
 }
