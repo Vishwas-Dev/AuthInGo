@@ -73,6 +73,24 @@ func (u *UserRepositoryImpl) GetAllUsers() ([]*models.User, error) {
 // ==================================================
 
 func (u *UserRepositoryImpl) DeleteByID(id int64) error {
+	query := "DELETE FROM users WHERE id = ?"
+
+	result, err := u.db.Exec(query, id)
+	if err != nil {
+		return fmt.Errorf("failed to delete user: %w", err)
+	}
+
+	rowsAffected, err := result.RowsAffected()
+
+	if err != nil {
+		return fmt.Errorf("failed to check affected rows: %w", err)
+
+	}
+	if rowsAffected == 0 {
+		return fmt.Errorf("no user found with id %d", id)
+	}
+
+	fmt.Println("User deleted successfully, rows affected:", rowsAffected)
 
 	return nil
 }
