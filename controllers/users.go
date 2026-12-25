@@ -16,6 +16,10 @@ func NewUserController(_userService services.UserService) *UserController {
 	}
 }
 
+type User struct {
+	Username string `json:"Username"`
+}
+
 func (uc *UserController) GetUserById(w http.ResponseWriter, r *http.Request) {
 	fmt.Println("Fetching user in UserController")
 	uc.UserService.GetUserById()

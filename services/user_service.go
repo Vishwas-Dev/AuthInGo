@@ -10,7 +10,7 @@ import (
 )
 
 type UserService interface {
-	GetUserById() error
+	GetUserById(id int64) error
 	CreateUser() error
 	LoginUser() (string, error)
 }
@@ -25,11 +25,12 @@ func NewUserService(_userRepository db.UserRepository) UserService {
 	}
 }
 
-func (u *UserServiceImpl) GetUserById() error {
+func (u *UserServiceImpl) GetUserById(id int64) error {
 	fmt.Println("Fetching user in UserService")
-	u.userRepository.GetByID(int64(1))
+	u.userRepository.GetByID(id)
 	return nil
 }
+
 func (u *UserServiceImpl) CreateUser() error {
 	fmt.Println("Creating user in UserService")
 	password := "password_example"
