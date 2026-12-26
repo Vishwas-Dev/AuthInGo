@@ -3,7 +3,20 @@ package utils
 import (
 	"encoding/json"
 	"net/http"
+	 "github.com/go-playground/validator/v10"
 )
+
+// 1. Declares the package-level pointer variable
+var validate *validator.Validate
+
+// 2. Runs automatically once when the package is imported
+func init() {
+	validate = NewValidator()
+}
+// 3. Helper constructor that creates and configures the instance
+func NewValidator() *validator.Validate {
+	return validator.New(validator.WithRequiredStructEnabled())
+}
 
 func WriteJsonResponse(w http.ResponseWriter, status int, data any) error {
 	w.Header().Set("Content-Type", "application/json") // set the content type to application/json
