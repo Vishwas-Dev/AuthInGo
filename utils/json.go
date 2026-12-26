@@ -6,8 +6,13 @@ import (
 )
 
 func WriteJsonResponse(w http.ResponseWriter, status int, data any) error {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(status)
+	w.Header().Set("Content-Type", "application/json") // set the content type to application/json
+	w.WriteHeader(status)                              // set the status code
+	return json.NewEncoder(w).Encode(data)             // Encode the data as JSON and write it to the response
+}
 
-	return json.NewEncoder(w).Encode(data)
+func ReadJsonResponse(r *http.Request, result any) error {
+	decoder := json.NewDecoder(r.Body)
+	decoder.DisallowUnknownFields() // Prevent unknown fields from being included in the json
+	return decoder.Decode(result)
 }
