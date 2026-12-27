@@ -3,6 +3,7 @@ package services
 import (
 	env "AuthInGo/config"
 	db "AuthInGo/db/repositories"
+	"AuthInGo/dto"
 	"AuthInGo/utils"
 	"fmt"
 
@@ -12,7 +13,7 @@ import (
 type UserService interface {
 	GetUserById(id int64) error
 	CreateUser() error
-	LoginUser() (string, error)
+	LoginUser(payload *dto.LoginUserReqeustDTO) (string, error)
 }
 
 type UserServiceImpl struct {
@@ -43,10 +44,10 @@ func (u *UserServiceImpl) CreateUser() error {
 	return nil
 }
 
-func (u *UserServiceImpl) LoginUser() (string, error) {
+func (u *UserServiceImpl) LoginUser(payload *dto.LoginUserReqeustDTO) (string, error) {
 	// pre
-	userEmail := "user14@example.com"
-	userPassword := "password_example"
+	userEmail := payload.Email
+	userPassword := payload.Password
 
 	// step 1
 	user, err := u.userRepository.GetByEmail(userEmail)
@@ -70,14 +71,14 @@ func (u *UserServiceImpl) LoginUser() (string, error) {
 	}
 
 	// step 4
-	payload := jwt.MapClaims{
+	jwtPayload := jwt.MapClaims{
 		"email": user.Email,
 		"id":    user.ID,
 	}
 
 	jwtSecret := env.GetEnv("JWT_SECRET", "TOKEN")
 
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, payload)
+	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwtPayload)
 
 	tokenString, err := token.SignedString([]byte(jwtSecret))
 
@@ -87,6 +88,7 @@ func (u *UserServiceImpl) LoginUser() (string, error) {
 	}
 
 	fmt.Println("JWT Token:", tokenString)
+	fmt.Println("User Login in Successfully")
 
 	return tokenString, nil
 
