@@ -6,6 +6,9 @@ import (
 	"AuthInGo/utils"
 	"fmt"
 	"net/http"
+	"strconv"
+
+	"github.com/go-chi/chi/v5"
 )
 
 type UserController struct {
@@ -20,14 +23,62 @@ func NewUserController(_userService services.UserService) *UserController {
 
 func (uc *UserController) GetUserById(w http.ResponseWriter, r *http.Request) {
 	fmt.Println("Fetching user in UserController")
-	uc.UserService.GetUserById(int64(1))
-	w.Write([]byte("user details endpoint done"))
+	// 1. Get ID from URL
+	id := chi.URLParam(r, "id")
+
+	// 2. Convert string to int64
+	userID, err := strconv.ParseInt(id, 10, 64)
+	if err != nil || userID <= 0 {
+		utils.WriteJsonErrorResponse(
+			w,
+			http.StatusBadRequest,
+			"invalid user ID",
+			err,
+		)
+		return
+	}
+
+	// 3. Call service
+	user, err := uc.UserService.GetUserById(userID)
+	if err != nil {
+		utils.WriteJsonErrorResponse(
+			w,
+			http.StatusInternalServerError,
+			"failed to fetch user",
+			err,
+		)
+		return
+	}
+
+	// 4. Return response
+	utils.WriteJsonSuccessResponse(
+		w,
+		http.StatusOK,
+		"User fetched successfully",
+		user,
+	)
 }
 
 func (uc *UserController) CreateUser(w http.ResponseWriter, r *http.Request) {
-	fmt.Println("createUser called in UserController")
-	uc.UserService.CreateUser()
-	w.Write([]byte("user creation endpoint done"))
+	var payload dto.CreateUserRequestDTO
+	if jsonErr := utils.ReadJsonResponse(r, &payload); jsonErr != nil {
+		utils.WriteJsonErrorResponse(w, http.StatusBadRequest, "invalid JSON request body", jsonErr)
+		return
+	}
+	// fmt.Printf("Payload received in CreateUser: %+v\n", payload)
+	// fmt.Println("Payload received in CreateUser:", payload)
+	if validatorErr := utils.Validate.Struct(payload); validatorErr != nil {
+		utils.WriteJsonErrorResponse(w, http.StatusBadRequest, "invalid input data", validatorErr)
+		return
+	}
+
+	err := uc.UserService.CreateUser(&payload)
+	if err != nil {
+		utils.WriteJsonErrorResponse(w, http.StatusInternalServerError, "Failed to create user", nil)
+		return
+	}
+
+	utils.WriteJsonSuccessResponse(w, http.StatusCreated, "User created successfully", nil)
 }
 
 func (uc *UserController) LoginUser(w http.ResponseWriter, r *http.Request) {

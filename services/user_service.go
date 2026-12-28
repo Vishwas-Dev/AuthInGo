@@ -4,6 +4,7 @@ import (
 	env "AuthInGo/config"
 	db "AuthInGo/db/repositories"
 	"AuthInGo/dto"
+	"AuthInGo/models"
 	"AuthInGo/utils"
 	"fmt"
 
@@ -11,8 +12,8 @@ import (
 )
 
 type UserService interface {
-	GetUserById(id int64) error
-	CreateUser() error
+	GetUserById(id int64) (*models.User, error)
+	CreateUser(payload *dto.CreateUserRequestDTO) error
 	LoginUser(payload *dto.LoginUserReqeustDTO) (string, error)
 }
 
@@ -26,21 +27,29 @@ func NewUserService(_userRepository db.UserRepository) UserService {
 	}
 }
 
-func (u *UserServiceImpl) GetUserById(id int64) error {
+func (u *UserServiceImpl) GetUserById(id int64) (*models.User, error) {
 	fmt.Println("Fetching user in UserService")
-	u.userRepository.GetByID(id)
-	return nil
+	user, err := u.userRepository.GetByID(id)
+	if err != nil {
+		return nil, err
+	}
+	return user, nil
 }
 
-func (u *UserServiceImpl) CreateUser() error {
+func (u *UserServiceImpl) CreateUser(payload *dto.CreateUserRequestDTO) error {
 	fmt.Println("Creating user in UserService")
-	password := "password_example"
-	hashedPassword, err := utils.HashPassword(password)
+	// password := "password_example"
+
+	hashedPassword, err := utils.HashPassword(payload.Password)
 
 	if err != nil {
-		return nil
+		return err
 	}
-	u.userRepository.Create("username14.example", "user14@example.com", hashedPassword)
+	err = u.userRepository.Create(payload.UserName, payload.Email, hashedPassword)
+	if err != nil {
+		return err
+	}
+
 	return nil
 }
 

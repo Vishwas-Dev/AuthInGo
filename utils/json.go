@@ -3,6 +3,7 @@ package utils
 import (
 	"encoding/json"
 	"net/http"
+	"regexp"
 
 	"github.com/go-playground/validator/v10"
 )
@@ -10,9 +11,15 @@ import (
 // 1. Declares the package-level pointer variable
 var Validate *validator.Validate
 
+// Allows letters (a-z, A-Z), numbers (0-9), and underscores (_)
+var usernameRegex = regexp.MustCompile(`^[a-zA-Z0-9_]+$`)
+
 // 2. Runs automatically once when the package is imported
 func init() {
 	Validate = NewValidator()
+	_ = Validate.RegisterValidation("username", func(fl validator.FieldLevel) bool {
+		return usernameRegex.MatchString(fl.Field().String())
+	})
 }
 
 // 3. Helper constructor that creates and configures the instance
