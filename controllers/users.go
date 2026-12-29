@@ -85,17 +85,19 @@ func (uc *UserController) LoginUser(w http.ResponseWriter, r *http.Request) {
 
 	var payload dto.LoginUserReqeustDTO
 
+	fmt.Println("payload cont:0", payload)
 	if jsonErr := utils.ReadJsonResponse(r, &payload); jsonErr != nil {
 		utils.WriteJsonErrorResponse(w, http.StatusBadRequest, "something went wrong while loggin in ", jsonErr)
 		return
 	}
+	fmt.Println("payload cont:1", &payload)
 
 	fmt.Println("Payload received in LoginUser:", payload)
 	if validatorErr := utils.Validate.Struct(payload); validatorErr != nil {
 		utils.WriteJsonErrorResponse(w, http.StatusBadRequest, "invalid input data", validatorErr)
 		return
 	}
-
+	fmt.Println("payload cont:2", &payload)
 	jwtToken, err := uc.UserService.LoginUser(&payload)
 
 	if err != nil {
