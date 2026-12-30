@@ -88,6 +88,7 @@ func (u *UserServiceImpl) LoginUser(payload *dto.LoginUserRequesttDTO) (string, 
 	jwtSecret := env.GetEnv("JWT_SECRET", "TOKEN")
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwtPayload)
+	// fmt.Println("JWT Token generated in UserService:", token)
 
 	tokenString, err := token.SignedString([]byte(jwtSecret))
 

@@ -80,10 +80,13 @@ func (uc *UserController) LoginUser(w http.ResponseWriter, r *http.Request) {
 	fmt.Println("Payload received in LoginUser:", payload)
 	jwtToken, err := uc.UserService.LoginUser(&payload)
 
+	// fmt.Println("JWT Token generated in LoginUser:", jwtToken)
+
 	if err != nil {
 		utils.WriteJsonErrorResponse(w, http.StatusInternalServerError, "Failed to login user", err)
 		return
 	}
 
 	utils.WriteJsonSuccessResponse(w, http.StatusOK, "User logged in successfully", jwtToken)
+	// fmt.Println("JWT Token generated in LoginUser:", jwtToken)
 }

@@ -18,7 +18,7 @@ func NewUserController(uc *controllers.UserController) Router {
 }
 
 func (ur *UserController) Register(r chi.Router) {
-	r.Get("/user/{id}", ur.userController.GetUserById)
+	r.With(middlewares.JWTAuthMiddleware).Get("/user/{id}", ur.userController.GetUserById)
 	r.With(middlewares.UserCreateRequestValidator).Post("/singup", ur.userController.CreateUser)
 	r.With(middlewares.UserLoginRequestValidator).Post("/login", ur.userController.LoginUser)
 }
