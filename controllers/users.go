@@ -60,17 +60,8 @@ func (uc *UserController) GetUserById(w http.ResponseWriter, r *http.Request) {
 }
 
 func (uc *UserController) CreateUser(w http.ResponseWriter, r *http.Request) {
-	var payload dto.CreateUserRequestDTO
-	if jsonErr := utils.ReadJsonResponse(r, &payload); jsonErr != nil {
-		utils.WriteJsonErrorResponse(w, http.StatusBadRequest, "invalid JSON request body", jsonErr)
-		return
-	}
-	// fmt.Printf("Payload received in CreateUser: %+v\n", payload)
-	// fmt.Println("Payload received in CreateUser:", payload)
-	if validatorErr := utils.Validate.Struct(payload); validatorErr != nil {
-		utils.WriteJsonErrorResponse(w, http.StatusBadRequest, "invalid input data", validatorErr)
-		return
-	}
+	payload := r.Context().Value("payload").(dto.CreateUserRequestDTO)
+	fmt.Println("Payload received in CreateUser:", payload)
 
 	err := uc.UserService.CreateUser(&payload)
 	if err != nil {
@@ -83,21 +74,10 @@ func (uc *UserController) CreateUser(w http.ResponseWriter, r *http.Request) {
 
 func (uc *UserController) LoginUser(w http.ResponseWriter, r *http.Request) {
 
-	var payload dto.LoginUserReqeustDTO
-
-	fmt.Println("payload cont:0", payload)
-	if jsonErr := utils.ReadJsonResponse(r, &payload); jsonErr != nil {
-		utils.WriteJsonErrorResponse(w, http.StatusBadRequest, "something went wrong while loggin in ", jsonErr)
-		return
-	}
-	fmt.Println("payload cont:1", &payload)
+	payload := r.Context().Value("payload").(dto.LoginUserRequesttDTO)
+	// var payload dto.LoginUserRequesttDTO
 
 	fmt.Println("Payload received in LoginUser:", payload)
-	if validatorErr := utils.Validate.Struct(payload); validatorErr != nil {
-		utils.WriteJsonErrorResponse(w, http.StatusBadRequest, "invalid input data", validatorErr)
-		return
-	}
-	fmt.Println("payload cont:2", &payload)
 	jwtToken, err := uc.UserService.LoginUser(&payload)
 
 	if err != nil {

@@ -2,6 +2,7 @@ package router
 
 import (
 	"AuthInGo/controllers"
+	"AuthInGo/middlewares"
 
 	"github.com/go-chi/chi/v5"
 )
@@ -18,6 +19,6 @@ func NewUserController(uc *controllers.UserController) Router {
 
 func (ur *UserController) Register(r chi.Router) {
 	r.Get("/user/{id}", ur.userController.GetUserById)
-	r.Post("/singup", ur.userController.CreateUser)
-	r.Post("/login", ur.userController.LoginUser)
+	r.With(middlewares.UserCreateRequestValidator).Post("/singup", ur.userController.CreateUser)
+	r.With(middlewares.UserLoginRequestValidator).Post("/login", ur.userController.LoginUser)
 }

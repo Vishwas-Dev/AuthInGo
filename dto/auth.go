@@ -9,7 +9,7 @@ type CreateUserRequestDTO struct {
 	Email    string `json:"email" validate:"required,email"`
 	Password string `json:"password" validate:"required,min=6"`
 }
-type LoginUserReqeustDTO struct {
+type LoginUserRequesttDTO struct {
 	Email    string `json:"email" validate:"required,email"`
 	Password string `json:"password" validate:"required,min=6"`
 }

@@ -14,7 +14,7 @@ import (
 type UserService interface {
 	GetUserById(id int64) (*models.User, error)
 	CreateUser(payload *dto.CreateUserRequestDTO) error
-	LoginUser(payload *dto.LoginUserReqeustDTO) (string, error)
+	LoginUser(payload *dto.LoginUserRequesttDTO) (string, error)
 }
 
 type UserServiceImpl struct {
@@ -53,7 +53,7 @@ func (u *UserServiceImpl) CreateUser(payload *dto.CreateUserRequestDTO) error {
 	return nil
 }
 
-func (u *UserServiceImpl) LoginUser(payload *dto.LoginUserReqeustDTO) (string, error) {
+func (u *UserServiceImpl) LoginUser(payload *dto.LoginUserRequesttDTO) (string, error) {
 	// pre
 	userEmail := payload.Email
 	userPassword := payload.Password
