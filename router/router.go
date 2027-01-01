@@ -17,7 +17,7 @@ func SetupRouter(UserRouter Router) *chi.Mux {
 	// middleware for validating requests
 	chiRouter.Use(middlewares.RateLimitMiddleware) // Apply rate limiting middleware to all routes
 	chiRouter.Get("/ping", controllers.PingHandler)
-	chiRouter.HandleFunc("/fakestoreservice/*", utils.ProxyToService("https://fakestoreapi.in", "/fakestoreservice"))
+	chiRouter.HandleFunc("/fakestoreservice/*", utils.ProxyToService("https://fakestoreapi.com", "/fakestoreservice"))
 	UserRouter.Register(chiRouter)
 
 	return chiRouter

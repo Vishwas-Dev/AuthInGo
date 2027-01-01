@@ -18,27 +18,24 @@ func ProxyToService(targetBaseUrl string, pathPrefix string) http.HandlerFunc {
 	}
 
 	proxy := httputil.NewSingleHostReverseProxy(target)
+	proxy.Director = nil
+	proxy.Rewrite = func(r *httputil.ProxyRequest) {
 
-	originalDirector := proxy.Director
-
-	proxy.Director = func(r *http.Request) {
-		originalDirector(r)
-
-		originalPath := r.URL.Path
+		originalPath := r.In.URL.Path
 
 		strippedPath := strings.TrimPrefix(originalPath, pathPrefix)
 
-		r.URL.Host = target.Host
-		r.URL.Path = target.Path + strippedPath
+		r.SetURL(target)
 
-		r.Host = target.Host
+		r.Out.URL.Path = target.Path + strippedPath
 
-		if userId, ok := r.Context().Value("userID").(string); ok {
-			r.Header.Set("X-User-ID", userId)
+		r.Out.Host = target.Host
+
+		if userId, ok := r.In.Context().Value("userID").(string); ok {
+			r.Out.Header.Set("X-User-ID", userId)
 		}
 
 	}
 
 	return proxy.ServeHTTP
-
 }
